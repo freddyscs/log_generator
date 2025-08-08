@@ -7,8 +7,10 @@ from pythonjsonlogger import jsonlogger
 class CustomJsonFormatter(jsonlogger.JsonFormatter):
     def add_fields(self, log_record, record, message_dict):
         super().add_fields(log_record, record, message_dict)
-        # Safely assign 'status' from record.levelname
         log_record['status'] = getattr(record, 'levelname', 'UNKNOWN')
+        # Include A and B if passed in extra
+        log_record['datapoint_A'] = getattr(record, 'datapoint_A', None)
+        log_record['datapoint_B'] = getattr(record, 'datapoint_B', None)
 
 # Set up logger
 logger = logging.getLogger("RandomEventLogger")
@@ -37,7 +39,16 @@ log_messages = {
 try:
     while True:
         level = random.choice(list(log_levels.keys()))
-        log_levels[level](log_messages[level])
+        datapoint_A = random.randint(1, 1000)
+        datapoint_B = round(random.uniform(1, 10), 2)  # 2 decimal precision
+
+        log_levels[level](
+            log_messages[level],
+            extra={
+                'datapoint_A': datapoint_A,
+                'datapoint_B': datapoint_B
+            }
+        )
         time.sleep(1)
 except KeyboardInterrupt:
-    print("Logging stopped by user.")
+    print("Logging stopped by user...")
